@@ -106,7 +106,32 @@ class SNN_T_Placements {
 
     /** Invites the code still has. */
     public static function left($code, $invites) {
-        return max(0, (int)$invites - self::taken($code));
+        return max(0, self::invites_for($code, $invites) - self::taken($code));
+    }
+
+    /**
+     * How many sign-ups one code allows. A code bought with a product that is linked to an
+     * event uses that event's form setting ("Invites per code"), so an order link that
+     * holds codes of two products gives each code its own product's invites (1 + 2 = 3),
+     * not the landing form's number for every code. Otherwise $default (the form's own).
+     */
+    public static function invites_for($code, $default) {
+        static $cache = [];
+        $code = self::normalise($code);
+        if ($code === '' || !self::available()) return (int)$default;
+        $key = $code . '|' . (int)$default;
+        if (isset($cache[$key])) return $cache[$key];
+
+        $n = (int)$default;
+        $placement = spl_get_by_code($code);
+        if ($placement && !empty($placement->product_id) && class_exists('SNN_T_Woo') && function_exists('wc_get_product')) {
+            $event_id = SNN_T_Woo::event_id((int)$placement->product_id);
+            $form     = $event_id ? SNN_T_Forms::for_list($event_id) : null;
+            if ($form && !empty($form->settings['require_placement_code'])) {
+                $n = max(1, (int)$form->settings['invites_per_code']);
+            }
+        }
+        return $cache[$key] = $n;
     }
 
     /** Invites held by sign-ups so far. A declined sign-up holds none. */

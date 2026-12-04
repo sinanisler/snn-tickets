@@ -1294,7 +1294,8 @@ class SNN_T_Forms {
             if ($claim) {
                 // An order link holds several codes: their invites are used one code after the other.
                 foreach ($pool as $code) {
-                    for ($slot = 1; $slot <= $invites && !$sid; $slot++) {
+                    $max = SNN_T_Placements::invites_for($code, $invites);
+                    for ($slot = 1; $slot <= $max && !$sid; $slot++) {
                         // An invite someone already holds is skipped, so the database is not asked to refuse it.
                         if (SNN_T_Placements::slot_taken($code, $slot)) continue;
                         $sid = SNN_T_Submissions::create(['placement_code' => $code] + $base + ['placement_slot' => $slot]);
