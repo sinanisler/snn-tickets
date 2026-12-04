@@ -645,6 +645,20 @@ class SNN_T_Events_Admin {
                                     <label class="snn-field" style="max-width:160px"><span><?php esc_html_e('Invites per code', 'snn-tickets'); ?></span><input type="number" min="1" max="10" value="<?php echo esc_attr($s['invites_per_code']); ?>" data-setting="invites_per_code"></label>
                                     <p class="snn-muted snn-small" style="flex:1;min-width:220px;margin:24px 0 0"><?php esc_html_e('How many people one placement code can sign up. The link shows how many are left.', 'snn-tickets'); ?></p>
                                 </div>
+                                <?php if (function_exists('wc_get_products')):
+                                    $linked_products = array_map('intval', (array)($s['placement_products'] ?? []));
+                                    $all_products    = wc_get_products(['limit' => -1, 'status' => ['publish', 'private', 'draft'], 'orderby' => 'title', 'order' => 'ASC']); ?>
+                                <div class="snn-row" style="align-items:flex-start">
+                                    <label class="snn-field" style="max-width:360px"><span><?php esc_html_e('Products', 'snn-tickets'); ?></span>
+                                        <select multiple size="6" data-setting="placement_products">
+                                            <?php foreach ($all_products as $prod): ?>
+                                                <option value="<?php echo (int)$prod->get_id(); ?>" <?php selected(in_array((int)$prod->get_id(), $linked_products, true)); ?>><?php echo esc_html($prod->get_name() . ' (#' . $prod->get_id() . ')'); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </label>
+                                    <p class="snn-muted snn-small" style="flex:1;min-width:220px;margin:24px 0 0"><?php esc_html_e('Codes bought with these products get this form\'s "Invites per code", also when the buyer\'s link lands on another form. Example: product A set to 1 here and product B set to 2 on its own form: an order with both allows 3. Ctrl/Cmd+click to pick several.', 'snn-tickets'); ?></p>
+                                </div>
+                                <?php endif; ?>
                                 <?php foreach ([
                                     'code_invalid_message' => __('When the placement code is not valid', 'snn-tickets'),
                                     'invites_used_message' => __('When all invites for the placement code are used', 'snn-tickets'),

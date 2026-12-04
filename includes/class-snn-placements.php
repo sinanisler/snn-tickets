@@ -124,7 +124,13 @@ class SNN_T_Placements {
 
         $n = (int)$default;
         $placement = spl_get_by_code($code);
-        if ($placement && !empty($placement->product_id) && class_exists('SNN_T_Woo') && function_exists('wc_get_product')) {
+        $product_id = $placement ? (int)$placement->product_id : 0;
+        // 1. A form that lists the product under Sell Placement codes > Products.
+        $linked = $product_id ? self::form_for_product($product_id) : null;
+        if ($linked) {
+            $n = max(1, (int)$linked->settings['invites_per_code']);
+        } elseif ($product_id && class_exists('SNN_T_Woo') && function_exists('wc_get_product')) {
+            // 2. A ticket product linked to an event with a code form.
             $event_id = SNN_T_Woo::event_id((int)$placement->product_id);
             $form     = $event_id ? SNN_T_Forms::for_list($event_id) : null;
             if ($form && !empty($form->settings['require_placement_code'])) {
@@ -132,6 +138,21 @@ class SNN_T_Placements {
             }
         }
         return $cache[$key] = $n;
+    }
+
+    /** The code form that lists this product under Sell Placement codes > Products, or null. */
+    public static function form_for_product($product_id) {
+        static $map = null;
+        if ($map === null) {
+            $map = [];
+            foreach (SNN_T_Forms::all() as $form) {
+                if (empty($form->settings['require_placement_code'])) continue;
+                foreach ((array)($form->settings['placement_products'] ?? []) as $pid) {
+                    if (!isset($map[(int)$pid])) $map[(int)$pid] = $form;
+                }
+            }
+        }
+        return $map[(int)$product_id] ?? null;
     }
 
     /** Invites held by sign-ups so far. A declined sign-up holds none. */

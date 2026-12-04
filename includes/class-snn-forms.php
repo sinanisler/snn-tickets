@@ -107,6 +107,8 @@ class SNN_T_Forms {
             'require_placement_code' => 0,
             // How many people one code allows. Each person uses one invite.
             'invites_per_code'       => 2,
+            // Sell Placement products whose codes get this form's invites (see SNN_T_Placements::invites_for).
+            'placement_products'     => [],
         ];
     }
 
@@ -334,6 +336,8 @@ class SNN_T_Forms {
         // An empty count means the default; anything else is kept between 1 and 10.
         $invites = isset($s['invites_per_code']) && $s['invites_per_code'] !== '' ? (int)$s['invites_per_code'] : $d['invites_per_code'];
         $out['invites_per_code'] = max(1, min(10, $invites));
+        // Products whose placement codes use this form's "Invites per code" in order links.
+        $out['placement_products'] = array_values(array_unique(array_filter(array_map('intval', (array)($s['placement_products'] ?? [])))));
 
         return $out;
     }

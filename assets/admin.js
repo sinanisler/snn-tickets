@@ -596,6 +596,7 @@
       var apply = function () {
         if (el.type === 'checkbox') settings[k] = el.checked ? 1 : 0;
         else if (el.type === 'radio') { if (el.checked) settings[k] = el.value; }
+        else if (el.multiple) settings[k] = Array.prototype.map.call(el.selectedOptions, function (o) { return o.value; });
         else settings[k] = el.value;
         toggleRules(); renderPreview();
       };
