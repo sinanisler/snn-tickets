@@ -1338,7 +1338,7 @@ JS
         $rows   = self::list_rows($tickets, self::buyer_email($order));
         $manage = self::manage_url($order);
         if ($plain_text) {
-            echo "\n" . strtoupper(SNN_T_Texts::get('email_title')) . "\n\n";
+            echo "\n" . mb_strtoupper(SNN_T_Texts::get('email_title'), 'UTF-8') . "\n\n";
             foreach ($rows as $i => $r) echo ((int)$i + 1) . '. ' . $r['label'] . ($r['url'] !== '' ? ' ' . $r['url'] : '') . "\n";
             echo "\n" . SNN_T_Texts::get('manage_button') . ': ' . $manage . "\n\n";
             return;

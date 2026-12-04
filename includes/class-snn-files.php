@@ -83,7 +83,8 @@ class SNN_T_Files {
      * @return array|WP_Error ['bytes' =>, 'mime' =>, 'name' =>]
      */
     public static function build($format, $t) {
-        $base = sanitize_file_name(($t['event'] !== '' ? $t['event'] : 'ticket') . '-' . $t['code']);
+        // Plain letters for umlauts (HÄPPY -> HAPPY): the German locale would turn them into Ae/Oe/Ue.
+        $base = sanitize_file_name(strtr(($t['event'] !== '' ? $t['event'] : 'ticket') . '-' . $t['code'], ['Ä' => 'A', 'Ö' => 'O', 'Ü' => 'U', 'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss']));
 
         switch ($format) {
             case 'pdf':

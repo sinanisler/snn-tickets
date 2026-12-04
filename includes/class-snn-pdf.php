@@ -565,7 +565,7 @@ class SNN_T_PDF {
             if ($logo) $logo_drawn = $pdf->image($logo, $W - $M - 28 - 110, $y0 + 22, 0, 30);
         }
 
-        $pdf->text($tx, $y0 + 30, strtoupper(__('Admit one', 'snn-tickets')), $F, 8.5, $d['header_text'], 'L', 1.6);
+        $pdf->text($tx, $y0 + 30, mb_strtoupper(__('Admit one', 'snn-tickets'), 'UTF-8'), $F, 8.5, $d['header_text'], 'L', 1.6);
         $title_w = $cw - 56 - ($logo_drawn ? 130 : 0);
         $title = SNN_T_PDF_Doc::fit($t['event'] !== '' ? $t['event'] : get_bloginfo('name'), $FB, 24, $title_w);
         $pdf->text($tx, $y0 + 60, $title, $FB, 24, $d['header_text']);
@@ -583,7 +583,7 @@ class SNN_T_PDF {
         $col_w = $split - $tx - 24;
         $y = $by + 34;
         $label = function ($text, $yy) use ($pdf, $tx, $F, $d) {
-            $pdf->text($tx, $yy, strtoupper($text), $F, 8, $d['muted'], 'L', 1.2);
+            $pdf->text($tx, $yy, mb_strtoupper($text, 'UTF-8'), $F, 8, $d['muted'], 'L', 1.2);
         };
 
         $label(__('Attendee', 'snn-tickets'), $y);
@@ -595,7 +595,7 @@ class SNN_T_PDF {
             $label(__('Date', 'snn-tickets'), $y);
             $pdf->text($tx, $y + 17, SNN_T_PDF_Doc::fit($t['date'], $FB, 12, $half), $FB, 12, $d['text']);
             $label_x = $tx + $half + 12;
-            $pdf->text($label_x, $y, strtoupper(__('Time', 'snn-tickets')), $F, 8, $d['muted'], 'L', 1.2);
+            $pdf->text($label_x, $y, mb_strtoupper(__('Time', 'snn-tickets'), 'UTF-8'), $F, 8, $d['muted'], 'L', 1.2);
             $pdf->text($label_x, $y + 17, SNN_T_PDF_Doc::fit($t['time'], $FB, 12, $half), $FB, 12, $d['text']);
             $y += 44;
         }
@@ -626,7 +626,7 @@ class SNN_T_PDF {
 
         if (($t['status'] ?? 'active') === 'revoked') {
             $pdf->stroke('#b3261e')->line_width(3)->rounded_rect($x0 + 120, $by + 90, 260, 56, 6, 'S');
-            $pdf->text($x0 + 250, $by + 128, strtoupper(__('Revoked', 'snn-tickets')), 'F2', 28, '#b3261e', 'C', 3);
+            $pdf->text($x0 + 250, $by + 128, mb_strtoupper(__('Revoked', 'snn-tickets'), 'UTF-8'), 'F2', 28, '#b3261e', 'C', 3);
         }
 
         // Below the card: notes, then the fine print.
